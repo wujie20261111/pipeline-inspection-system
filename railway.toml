@@ -1,0 +1,12 @@
+[build]
+builder = "RAILPACK"
+buildCommand = "python manage.py collectstatic --noinput"
+
+[deploy]
+preDeployCommand = "python manage.py migrate --noinput"
+# Reads gunicorn.conf.py from the project root (workers, threads, logging, PORT).
+startCommand = "gunicorn config.wsgi"
+healthcheckPath = "/health/"
+healthcheckTimeout = 300
+restartPolicyType = "ON_FAILURE"
+restartPolicyMaxRetries = 10

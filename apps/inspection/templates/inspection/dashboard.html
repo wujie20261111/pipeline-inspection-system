@@ -1,0 +1,89 @@
+{% extends "inspection/base.html" %}
+{% load role_tags %}
+{% block title %}首页看板{% endblock %}
+{% block heading %}首页看板{% endblock %}
+{% block content %}
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-4 col-xl-2">
+    <div class="card stat-card"><div class="card-body"><div class="d-flex justify-content-between align-items-center">
+      <div><div class="text-muted small">在岗检测人员</div><h3 class="mb-0">{{ stats.inspectors }}</h3></div><div class="icon text-primary"><i class="bi bi-people"></i></div>
+    </div></div></div>
+  </div>
+  <div class="col-6 col-md-4 col-xl-2">
+    <div class="card stat-card"><div class="card-body"><div class="d-flex justify-content-between align-items-center">
+      <div><div class="text-muted small">检测记录</div><h3 class="mb-0">{{ stats.records }}</h3></div><div class="icon text-info"><i class="bi bi-journal-text"></i></div>
+    </div></div></div>
+  </div>
+  <div class="col-6 col-md-4 col-xl-2">
+    <div class="card stat-card"><div class="card-body"><div class="d-flex justify-content-between align-items-center">
+      <div><div class="text-muted small">检测报告</div><h3 class="mb-0">{{ stats.reports }}</h3></div><div class="icon text-secondary"><i class="bi bi-file-earmark-text"></i></div>
+    </div></div></div>
+  </div>
+  <div class="col-6 col-md-4 col-xl-2">
+    <div class="card stat-card"><div class="card-body"><div class="d-flex justify-content-between align-items-center">
+      <div><div class="text-muted small">待审批报告</div><h3 class="mb-0 text-warning">{{ stats.pending }}</h3></div><div class="icon text-warning"><i class="bi bi-hourglass-split"></i></div>
+    </div></div></div>
+  </div>
+  <div class="col-6 col-md-4 col-xl-2">
+    <div class="card stat-card"><div class="card-body"><div class="d-flex justify-content-between align-items-center">
+      <div><div class="text-muted small">已批准报告</div><h3 class="mb-0 text-success">{{ stats.approved }}</h3></div><div class="icon text-success"><i class="bi bi-check-circle"></i></div>
+    </div></div></div>
+  </div>
+  <div class="col-6 col-md-4 col-xl-2">
+    <div class="card stat-card"><div class="card-body"><div class="d-flex justify-content-between align-items-center">
+      <div><div class="text-muted small">累计缺陷数</div><h3 class="mb-0 text-danger">{{ stats.defects }}</h3></div><div class="icon text-danger"><i class="bi bi-exclamation-triangle"></i></div>
+    </div></div></div>
+  </div>
+</div>
+
+{% if user|in_groups:"管理员,检测员" %}
+<div class="mb-4">
+  <a href="{% url 'record_new' %}" class="btn btn-primary btn-sm me-2"><i class="bi bi-plus-lg me-1"></i>新建检测记录</a>
+  <a href="{% url 'report_new' %}" class="btn btn-outline-primary btn-sm me-2"><i class="bi bi-file-earmark-plus me-1"></i>新建检测报告</a>
+  <a href="{% url 'inspector_new' %}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-person-plus me-1"></i>新增检测人员</a>
+</div>
+{% endif %}
+
+<div class="row g-3">
+  <div class="col-lg-7">
+    <div class="card">
+      <div class="card-header bg-white d-flex justify-content-between align-items-center">
+        <strong><i class="bi bi-file-earmark-text me-1"></i>最近检测报告</strong>
+        <a href="{% url 'report_list' %}" class="small">查看全部</a>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-hover mb-0 small">
+          <thead><tr><th>报告编号</th><th>标题</th><th>审批状态</th><th>创建时间</th></tr></thead>
+          <tbody>
+            {% for r in recent_reports %}
+            <tr>
+              <td><a href="{% url 'report_detail' r.pk %}">{{ r.report_no }}</a></td>
+              <td>{{ r.title|truncatechars:24 }}</td>
+              <td>
+                {% if r.approval_status == 'approved' %}<span class="badge bg-success">已批准</span>
+                {% elif r.approval_status == 'rejected' %}<span class="badge bg-danger">已驳回</span>
+                {% else %}<span class="badge bg-warning text-dark">待审批</span>{% endif %}
+              </td>
+              <td>{{ r.created_at|date:"m-d H:i" }}</td>
+            </tr>
+            {% empty %}<tr><td colspan="4" class="text-center text-muted py-3">暂无报告</td></tr>{% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="card">
+      <div class="card-header bg-white"><strong><i class="bi bi-clock-history me-1"></i>最近操作记录</strong></div>
+      <ul class="list-group list-group-flush small">
+        {% for log in recent_logs %}
+        <li class="list-group-item d-flex justify-content-between">
+          <span><strong>{{ log.username }}</strong> {{ log.get_action_display }} {{ log.module }}<br><span class="text-muted">{{ log.object_repr|truncatechars:30 }}</span></span>
+          <span class="text-muted text-nowrap ms-2">{{ log.created_at|date:"m-d H:i" }}</span>
+        </li>
+        {% empty %}<li class="list-group-item text-center text-muted py-3">暂无操作记录</li>{% endfor %}
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}

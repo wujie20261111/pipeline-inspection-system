@@ -1,0 +1,28 @@
+{% extends "inspection/base.html" %}
+{% block title %}{% if action == 'approve' %}审批通过{% else %}审批驳回{% endif %}{% endblock %}
+{% block heading %}{% if action == 'approve' %}审批通过{% else %}审批驳回{% endif %}{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-7">
+    <div class="card">
+      <div class="card-body">
+        <div class="alert {% if action == 'approve' %}alert-success{% else %}alert-danger{% endif %}">
+          报告：<strong>{{ report.report_no }}</strong> · {{ report.title }}<br>
+          操作：<strong>{% if action == 'approve' %}审批通过{% else %}审批驳回{% endif %}</strong>
+        </div>
+        <form method="post">
+          {% csrf_token %}
+          <div class="mb-3">
+            <label class="form-label">审批意见 {% if action == 'reject' %}<span class="text-danger">（驳回时建议填写原因）</span>{% endif %}</label>
+            <textarea name="comment" class="form-control" rows="4" placeholder="请填写审批意见..."></textarea>
+          </div>
+          <button type="submit" class="btn {% if action == 'approve' %}btn-success{% else %}btn-danger{% endif %}">
+            <i class="bi bi-check2 me-1"></i>确认{% if action == 'approve' %}通过{% else %}驳回{% endif %}
+          </button>
+          <a href="{% url 'report_detail' report.pk %}" class="btn btn-outline-secondary">取消</a>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

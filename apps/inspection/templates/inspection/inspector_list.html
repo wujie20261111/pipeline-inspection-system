@@ -1,0 +1,42 @@
+{% extends "inspection/base.html" %}
+{% load role_tags %}
+{% block title %}检测人员{% endblock %}
+{% block heading %}检测人员管理{% endblock %}
+{% block content %}
+<div class="card">
+  <div class="card-body">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+      <form class="d-flex" method="get">
+        <input type="text" name="q" value="{{ q }}" class="form-control form-control-sm" placeholder="搜索姓名 / 工号 / 证书编号">
+        <button class="btn btn-sm btn-primary ms-2" type="submit">查询</button>
+      </form>
+      {% if user|in_groups:"管理员,检测员" %}
+      <a href="{% url 'inspector_new' %}" class="btn btn-sm btn-success"><i class="bi bi-plus-lg me-1"></i>新增检测人员</a>
+      {% endif %}
+    </div>
+    <div class="table-responsive">
+      <table class="table table-hover table-sm">
+        <thead><tr><th>姓名</th><th>工号</th><th>技术等级</th><th>资格证书编号</th><th>所属部门</th><th>联系电话</th><th>在岗</th><th>操作</th></tr></thead>
+        <tbody>
+          {% for i in inspectors %}
+          <tr>
+            <td><a href="{% url 'inspector_detail' i.pk %}">{{ i.name }}</a></td>
+            <td>{{ i.employee_no }}</td>
+            <td>{{ i.get_level_display }}</td>
+            <td>{{ i.certificate_no|default:"-" }}</td>
+            <td>{{ i.department|default:"-" }}</td>
+            <td>{{ i.phone|default:"-" }}</td>
+            <td>{% if i.is_active %}<span class="badge bg-success">在岗</span>{% else %}<span class="badge bg-secondary">离岗</span>{% endif %}</td>
+            <td class="text-nowrap">
+              <a href="{% url 'inspector_detail' i.pk %}" class="btn btn-sm btn-link">查看</a>
+              {% if user|in_groups:"管理员,检测员" %}<a href="{% url 'inspector_edit' i.pk %}" class="btn btn-sm btn-link">编辑</a>{% endif %}
+              {% if user|in_groups:"管理员" %}<a href="{% url 'inspector_delete' i.pk %}" class="btn btn-sm btn-link text-danger">删除</a>{% endif %}
+            </td>
+          </tr>
+          {% empty %}<tr><td colspan="8" class="text-center text-muted py-4">暂无检测人员数据</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

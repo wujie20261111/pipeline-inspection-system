@@ -1,0 +1,35 @@
+{% extends "inspection/base.html" %}
+{% block title %}操作记录{% endblock %}
+{% block heading %}操作记录（审计追溯）{% endblock %}
+{% block content %}
+<div class="card">
+  <div class="card-body">
+    <p class="text-muted small">系统自动记录登录、数据增删改与审批等关键操作，确保信息可追溯。</p>
+    <form class="d-flex flex-wrap gap-2 mb-3" method="get">
+      <select name="action" class="form-select form-select-sm" style="width:auto">
+        <option value="">全部操作</option>
+        {% for value, label in action_choices %}<option value="{{ value }}" {% if action == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>
+      <button class="btn btn-sm btn-primary" type="submit">筛选</button>
+    </form>
+    <div class="table-responsive">
+      <table class="table table-hover table-sm">
+        <thead><tr><th>操作时间</th><th>操作人</th><th>操作类型</th><th>业务模块</th><th>操作对象</th><th>详情</th><th>IP 地址</th></tr></thead>
+        <tbody>
+          {% for log in logs %}
+          <tr>
+            <td class="text-nowrap">{{ log.created_at|date:"Y-m-d H:i:s" }}</td>
+            <td>{{ log.username }}</td>
+            <td><span class="badge bg-secondary">{{ log.get_action_display }}</span></td>
+            <td>{{ log.module }}</td>
+            <td>{{ log.object_repr|truncatechars:36 }}</td>
+            <td>{{ log.detail|truncatechars:36 }}</td>
+            <td>{{ log.ip|default:"-" }}</td>
+          </tr>
+          {% empty %}<tr><td colspan="7" class="text-center text-muted py-4">暂无操作记录</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
