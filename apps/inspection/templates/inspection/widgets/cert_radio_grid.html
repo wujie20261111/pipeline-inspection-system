@@ -1,5 +1,5 @@
 {% comment %}
-单选卡片式资质组件：RT/UT/MT/PT 各ⅠⅡ级 + 其他。
+单选卡片式资质组件：RT/UT/MT/PT/MFL 各ⅠⅡ级 + 其他。
 参考 GitHub zostera/django-bootstrap5 的做法，样式类只加在真正的 input 上。
 {% endcomment %}
 <div class="cert-grid"{% if widget.attrs.id %} id="{{ widget.attrs.id }}"{% endif %}>
@@ -32,6 +32,14 @@
     {% for group, options, index in widget.optgroups %}{% for option in options %}
       {% if option.value == 'PT-I' or option.value == 'PT-II' %}
       <label class="cert-level"><input class="form-check-input cert-check" type="{{ option.type }}" name="{{ option.name }}"{% if option.value != None %} value="{{ option.value|stringformat:'s' }}"{% endif %}{% for attr_name, attr_value in option.attrs.items %}{% if attr_name != 'class' and attr_value is not False %} {{ attr_name }}{% if attr_value is not True %}="{{ attr_value|stringformat:'s' }}"{% endif %}{% endif %}{% endfor %}><span class="level-name">{% if option.value == 'PT-I' %}Ⅰ级{% else %}Ⅱ级{% endif %}</span><span class="level-tag">{% if option.value == 'PT-I' %}初级{% else %}中级{% endif %}</span></label>
+      {% endif %}
+    {% endfor %}{% endfor %}
+  </div>
+  <div class="cert-card">
+    <div class="cert-card-head"><span class="cert-badge cert-mfl">MFL</span><span class="cert-head-text"><span class="cert-name">漏磁检测</span><span class="cert-code">Magnetic Flux Leakage</span></span></div>
+    {% for group, options, index in widget.optgroups %}{% for option in options %}
+      {% if option.value == 'MFL-I' or option.value == 'MFL-II' %}
+      <label class="cert-level"><input class="form-check-input cert-check" type="{{ option.type }}" name="{{ option.name }}"{% if option.value != None %} value="{{ option.value|stringformat:'s' }}"{% endif %}{% for attr_name, attr_value in option.attrs.items %}{% if attr_name != 'class' and attr_value is not False %} {{ attr_name }}{% if attr_value is not True %}="{{ attr_value|stringformat:'s' }}"{% endif %}{% endif %}{% endfor %}><span class="level-name">{% if option.value == 'MFL-I' %}Ⅰ级{% else %}Ⅱ级{% endif %}</span><span class="level-tag">{% if option.value == 'MFL-I' %}初级{% else %}中级{% endif %}</span></label>
       {% endif %}
     {% endfor %}{% endfor %}
   </div>

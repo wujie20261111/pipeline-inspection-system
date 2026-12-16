@@ -19,6 +19,22 @@ class Inspector(models.Model):
         ("expert", "检测专家"),
     ]
 
+    # 无损检测资质：射线/超声/磁粉/渗透/漏磁 五类，各分Ⅰ、Ⅱ级。
+    # 以短码入库（逗号分隔，可多选），显示时映射为中文标签；
+    # 历史自由文本资质不在选项内时原样保留显示，避免老数据丢失。
+    CERT_TYPE_CHOICES = [
+        ("RT-I", "射线检测（RT）Ⅰ级"),
+        ("RT-II", "射线检测（RT）Ⅱ级"),
+        ("UT-I", "超声检测（UT）Ⅰ级"),
+        ("UT-II", "超声检测（UT）Ⅱ级"),
+        ("MT-I", "磁粉检测（MT）Ⅰ级"),
+        ("MT-II", "磁粉检测（MT）Ⅱ级"),
+        ("PT-I", "渗透检测（PT）Ⅰ级"),
+        ("PT-II", "渗透检测（PT）Ⅱ级"),
+        ("MFL-I", "漏磁检测（MFL）Ⅰ级"),
+        ("MFL-II", "漏磁检测（MFL）Ⅱ级"),
+    ]
+
     user = models.OneToOneField(
         settings.AUTH_USER_MODEL,
         on_delete=models.SET_NULL,
@@ -44,6 +60,15 @@ class Inspector(models.Model):
         verbose_name = "检测人员"
         verbose_name_plural = "检测人员"
         ordering = ["-created_at"]
+
+    @property
+    def cert_type_labels(self):
+        """把入库的资质短码（逗号分隔）转为中文标签；未知的历史文本原样显示。"""
+        if not self.cert_type:
+            return ""
+        mapping = dict(self.CERT_TYPE_CHOICES)
+        parts = [p.strip() for p in self.cert_type.split(",") if p.strip()]
+        return "、".join(mapping.get(p, p) for p in parts)
 
     def __str__(self):
         return f"{self.name}（{self.employee_no}）"

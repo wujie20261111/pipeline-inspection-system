@@ -4,7 +4,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="app-build" content="20261216-cert-single-ui2">
+  <meta name="app-build" content="20261216-cert-mfl-ui">
   <title>{% block title %}检测信息管理系统{% endblock %} - 长输油气管道内检测</title>
   <script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
   {# 云服务：publicConfig 由服务端下发，仅含可公开字段 #}
@@ -80,7 +80,7 @@
 
     /* 资质/证书卡片网格：参考 GitHub zostera/django-bootstrap5 的复选框渲染思路 */
     .cert-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .85rem; }
-    @media (min-width: 768px) { .cert-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+    @media (min-width: 768px) { .cert-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
     .cert-card { background: #fff; border: 1px solid #e3e8ef; border-radius: .9rem; padding: .9rem; transition: border-color .2s, box-shadow .2s, transform .2s; }
     .cert-card:hover { border-color: #9ec1ff; box-shadow: 0 .5rem 1.2rem rgba(13, 110, 253, .10); transform: translateY(-2px); }
     .cert-card:has(input:checked) { border-color: #0d6efd; box-shadow: 0 .35rem 1rem rgba(13, 110, 253, .12); }
@@ -90,6 +90,7 @@
     .cert-ut { background: #e6f7f4; color: #0f9d8f; }
     .cert-mt { background: #fff3e0; color: #d9820b; }
     .cert-pt { background: #f1ebff; color: #7746d3; }
+    .cert-mfl { background: #fff0f3; color: #d6336c; }
     .cert-head-text { display: flex; flex-direction: column; min-width: 0; }
     .cert-name { font-weight: 600; font-size: .95rem; color: #26344a; }
     .cert-code { color: #96a2b3; font-size: .68rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
