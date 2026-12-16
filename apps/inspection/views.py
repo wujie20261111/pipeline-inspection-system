@@ -25,7 +25,7 @@ from .middleware import get_client_ip
 from .models import ApprovalRecord, InspectionRecord, InspectionReport, Inspector, OperationLog
 
 
-APP_BUILD = "20261216-dept-select-ui"
+APP_BUILD = "20261216-dept-select-ui2"
 
 
 def version(request):
