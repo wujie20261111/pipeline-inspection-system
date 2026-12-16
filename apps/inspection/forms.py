@@ -50,24 +50,30 @@ class RegistrationForm(StyledFormMixin, UserCreationForm):
 class InspectorForm(StyledFormMixin, forms.ModelForm):
     """检测人员表单。
 
-    资质/证书类型：提供 RT/UT/MT/PT 各Ⅰ、Ⅱ级共 8 个标准复选项（可多选），
-    同时保留"其他资质"文本项，用于兼容/延续历史自由文本资质，确保老数据与
-    用户新增的人员记录不因改为选项式而丢失。入库仍写入 cert_type 单字段
-    （逗号分隔），不改变模型字段类型，云端镜像结构保持不变。
+    资质/证书类型改为单选：RT/UT/MT/PT 各Ⅰ、Ⅱ级只能选一项，或选「其他」后填写。
+    历史已存在多项资质时，未选中的旧值放入隐藏字段继续保留，避免人员记录丢失。
     """
 
-    cert_types = forms.MultipleChoiceField(
-        label="资质/证书类型（可多选）",
-        choices=Inspector.CERT_TYPE_CHOICES,
+    cert_type_choice = forms.ChoiceField(
+        label="资质/证书类型（单选）",
+        choices=list(Inspector.CERT_TYPE_CHOICES) + [("other", "其他（在下方填写）")],
         required=False,
-        widget=forms.CheckboxSelectMultiple,
-        help_text="按检测方法选择对应等级，可多选；历史/自定义资质请在下方补充",
+        widget=forms.RadioSelect,
+        help_text="请选择一项检测方法及等级；历史资质可选择「其他」并填写",
     )
     cert_other = forms.CharField(
-        label="其他资质（原有/自定义，选填）",
+        label="其他资质（选填）",
         required=False,
         max_length=200,
-        help_text="历史资质或不在上述选项中的资质填此处，多个用逗号分隔，将原样保留",
+        help_text="选择「其他」时填写；多个资质用逗号分隔，将原样保留",
+    )
+    cert_legacy = forms.CharField(widget=forms.HiddenInput(), required=False)
+    is_active = forms.TypedChoiceField(
+        label="是否在岗",
+        choices=(("1", "在岗"), ("0", "离岗")),
+        coerce=lambda value: value == "1",
+        widget=forms.RadioSelect,
+        required=True,
     )
 
     class Meta:
@@ -80,20 +86,41 @@ class InspectorForm(StyledFormMixin, forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        # 已入库的资质按短码/历史文本拆分回填，编辑保存后旧值不会丢
         tokens = [p.strip() for p in (self.instance.cert_type or "").split(",") if p.strip()]
         allowed = {code for code, _ in Inspector.CERT_TYPE_CHOICES}
-        self.fields["cert_types"].initial = [t for t in tokens if t in allowed]
-        self.fields["cert_other"].initial = "、".join(t for t in tokens if t not in allowed)
-        # 卡片式资质网格：仅 input 使用 form-check-input，避免外层容器被压缩。
-        self.fields["cert_types"].widget.template_name = "inspection/widgets/cert_checkbox_grid.html"
+        standard = next((t for t in tokens if t in allowed), None)
+        if standard:
+            choice = standard
+            legacy = [t for t in tokens if t != standard]
+            other_initial = ""
+        elif tokens:
+            choice = "other"
+            legacy = []
+            other_initial = "、".join(tokens)
+        else:
+            choice = ""
+            legacy = []
+            other_initial = ""
+        self.fields["cert_type_choice"].initial = choice
+        self.fields["cert_other"].initial = other_initial
+        self.fields["cert_legacy"].initial = ",".join(legacy)
+        self.fields["is_active"].initial = "1" if self.instance.is_active else "0"
+        # 单选卡片网格：radio input 自身使用样式类，外层容器只负责布局。
+        self.fields["cert_type_choice"].widget.template_name = "inspection/widgets/cert_radio_grid.html"
 
     def save(self, commit=True):
         obj = super().save(commit=False)
-        selected = list(self.cleaned_data.get("cert_types") or [])
+        choice = self.cleaned_data.get("cert_type_choice") or ""
         other = (self.cleaned_data.get("cert_other") or "").replace("，", ",")
         extra = [t.strip() for t in other.split(",") if t.strip()]
-        obj.cert_type = ",".join(selected + extra)
+        legacy = [t.strip() for t in (self.cleaned_data.get("cert_legacy") or "").split(",") if t.strip()]
+        if choice == "other":
+            values = extra + legacy
+        elif choice:
+            values = [choice] + legacy
+        else:
+            values = extra + legacy
+        obj.cert_type = ",".join(values)
         if commit:
             obj.save()
         return obj

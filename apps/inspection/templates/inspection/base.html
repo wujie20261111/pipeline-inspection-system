@@ -4,7 +4,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="app-build" content="20261216-cert-card-ui">
+  <meta name="app-build" content="20261216-cert-single-ui">
   <title>{% block title %}检测信息管理系统{% endblock %} - 长输油气管道内检测</title>
   <script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
   {# 云服务：publicConfig 由服务端下发，仅含可公开字段 #}
@@ -100,6 +100,12 @@
     .level-name { font-size: .9rem; color: #374151; }
     .level-tag { margin-left: auto; font-size: .7rem; color: #9aa5b4; background: #f4f6f9; border-radius: 1rem; padding: .1rem .45rem; }
     .cert-level:has(input:checked) .level-tag { background: #d7e7ff; color: #0d6efd; }
+    .cert-other-card { grid-column: 1 / -1; }
+    .cert-other-card .cert-name { font-size: .9rem; }
+    .status-pills { display: inline-flex; flex-wrap: wrap; gap: 1rem; align-items: center; }
+    .status-pills > div { margin: 0; }
+    .status-pills label { display: inline-flex; align-items: center; gap: .4rem; font-weight: 400; margin: 0; cursor: pointer; }
+    .status-pills input { width: 1.05rem; height: 1.05rem; margin: 0; accent-color: #0d6efd; cursor: pointer; }
     .other-cert-box { background: #f8fafc; border: 1px dashed #cfd8e3; border-radius: .9rem; padding: 1rem; }
     .other-cert-title { display: block; font-weight: 600; font-size: .9rem; color: #52627a; margin-bottom: .55rem; }
   </style>

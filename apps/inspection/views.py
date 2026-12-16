@@ -15,12 +15,21 @@ from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import Group
 from django.db.models import Q, Sum
+from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 
 from .forms import InspectionRecordForm, InspectionReportForm, InspectorForm, RegistrationForm
 from .middleware import get_client_ip
 from .models import ApprovalRecord, InspectionRecord, InspectionReport, Inspector, OperationLog
+
+
+APP_BUILD = "20261216-cert-single-ui"
+
+
+def version(request):
+    """轻量构建标记接口，用于确认线上是否加载了最新代码。"""
+    return JsonResponse({"build": APP_BUILD})
 
 
 def roles_required(*roles):
@@ -323,6 +332,17 @@ def report_approve(request, pk, action):
     return render(request, "inspection/report_approve.html", {
         "report": report, "action": action,
     })
+
+
+# ---------------------------------------------------------------- 云服务（云端标准库 / LLM）
+
+@login_required
+def cloud_standards(request):
+    """云端标准库页面：展示保存在云数据库 inspection_standards 表的数据。
+
+    数据不落本地库，由前端通过 WorkBuddy Cloud SDK 直接读取云端 public-read 表。
+    """
+    return render(request, "inspection/cloud_standards.html")
 
 
 # ---------------------------------------------------------------- 操作记录

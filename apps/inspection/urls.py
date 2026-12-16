@@ -3,6 +3,7 @@ from django.urls import path
 from . import views
 
 urlpatterns = [
+    path("version/", views.version, name="version"),
     path("", views.dashboard, name="dashboard"),
     path("login/", views.login_view, name="login"),
     path("logout/", views.logout_view, name="logout"),
@@ -29,4 +30,6 @@ urlpatterns = [
     path("reports/<int:pk>/<str:action>/", views.report_approve, name="report_approve"),
 
     path("logs/", views.operation_log, name="operation_log"),
+
+    path("cloud/standards/", views.cloud_standards, name="cloud_standards"),
 ]
