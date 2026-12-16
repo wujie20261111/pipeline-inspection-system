@@ -19,12 +19,13 @@ from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 
+from . import cloud_sync
 from .forms import InspectionRecordForm, InspectionReportForm, InspectorForm, RegistrationForm
 from .middleware import get_client_ip
 from .models import ApprovalRecord, InspectionRecord, InspectionReport, Inspector, OperationLog
 
 
-APP_BUILD = "20261216-cert-single-ui"
+APP_BUILD = "20261216-cert-single-ui2"
 
 
 def version(request):
@@ -338,11 +339,19 @@ def report_approve(request, pk, action):
 
 @login_required
 def cloud_standards(request):
-    """云端标准库页面：展示保存在云数据库 inspection_standards 表的数据。
-
-    数据不落本地库，由前端通过 WorkBuddy Cloud SDK 直接读取云端 public-read 表。
-    """
-    return render(request, "inspection/cloud_standards.html")
+    """云端标准库页面：服务端读取云数据库 inspection_standards 表。"""
+    rows, error = [], ""
+    try:
+        rows = cloud_sync.fetch_table("inspection_standards", {
+            "select": "code,name,category,summary,created_at",
+            "order": "created_at.desc",
+        })
+    except Exception as exc:  # 云端暂时不可用时仍渲染页面骨架
+        error = str(exc)
+    return render(request, "inspection/cloud_standards.html", {
+        "standards": rows,
+        "standards_error": error,
+    })
 
 
 # ---------------------------------------------------------------- 操作记录

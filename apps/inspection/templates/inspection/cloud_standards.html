@@ -1,0 +1,30 @@
+{% extends "inspection/base.html" %}
+{% block title %}云端标准库{% endblock %}
+{% block heading %}云端标准库{% endblock %}
+{% block content %}
+<div class="card">
+  <div class="card-header bg-white d-flex justify-content-between align-items-center">
+    <strong><i class="bi bi-cloud me-1"></i>检测标准规范（云数据库 · 服务端读取）</strong>
+    <a class="btn btn-sm btn-outline-primary" href="{% url 'cloud_standards' %}"><i class="bi bi-arrow-clockwise me-1"></i>刷新</a>
+  </div>
+  <div class="card-body">
+    {% if standards_error %}
+    <div class="alert alert-warning small">云端读取失败：{{ standards_error }}</div>
+    {% else %}
+    <div class="small text-muted mb-3">已从云端读取 {{ standards|length }} 条标准规范。</div>
+    {% endif %}
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead><tr><th>标准编号</th><th>标准名称</th><th>类别</th><th>简介</th><th>入库时间</th></tr></thead>
+        <tbody>
+          {% for s in standards %}
+          <tr><td>{{ s.code }}</td><td>{{ s.name }}</td><td>{{ s.category }}</td><td>{{ s.summary }}</td><td>{{ s.created_at|default:"-" }}</td></tr>
+          {% empty %}
+          {% if not standards_error %}<tr><td colspan="5" class="text-muted text-center">云端暂无数据</td></tr>{% endif %}
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
