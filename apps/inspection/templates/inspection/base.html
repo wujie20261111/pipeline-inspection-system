@@ -4,8 +4,60 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="app-build" content="20261216-cert-card-ui">
   <title>{% block title %}检测信息管理系统{% endblock %} - 长输油气管道内检测</title>
   <script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
+  {# 云服务：publicConfig 由服务端下发，仅含可公开字段 #}
+  {{ cloud_config|json_script:"wb-cloud-config" }}
+  <script src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-cloud-sdk@dev/lib/index.global.js"></script>
+  <script>
+  (function () {
+    var cfg = {};
+    try { cfg = JSON.parse(document.getElementById('wb-cloud-config').textContent); } catch (e) {}
+    if (cfg.endpoint && cfg.publishableKey && window.WorkBuddyCloud) {
+      window.cloud = WorkBuddyCloud.createWorkBuddyCloud({
+        endpoint: cfg.endpoint,
+        oauthRelayBaseUrl: cfg.oauthRelayBaseUrl,
+        publishableKey: cfg.publishableKey,
+      });
+    }
+  })();
+  {# OAuth 回调必须在任何路由守卫之前处理；只清理登录参数，保留 sharecode 等业务参数 #}
+  document.addEventListener('DOMContentLoaded', async function () {
+    if (!window.cloud || !window.cloud.auth) return;
+    var url = new URL(window.location.href);
+    if (!url.searchParams.has('code') && !url.searchParams.has('error')) return;
+    var provider = url.searchParams.get('provider');
+    if (provider !== 'workbuddy' && provider !== 'wechat') {
+      showCloudError('授权回调缺少有效的登录方式，请重新登录。');
+      return;
+    }
+    var handler = provider === 'workbuddy'
+      ? window.cloud.auth.handleWorkBuddyCallback
+      : window.cloud.auth.handleWechatWebCallback;
+    if (typeof handler !== 'function') {
+      showCloudError('暂时无法使用此方式登录，请联系管理员。');
+      return;
+    }
+    try {
+      var result = await handler.call(window.cloud.auth);
+      if (result && result.error) {
+        showCloudError(result.error.message || '登录失败，请重试。');
+      } else if (result && result.data) {
+        ['code', 'state', 'provider'].forEach(function (k) { url.searchParams.delete(k); });
+        history.replaceState(null, '', url.pathname + url.search + url.hash);
+      }
+    } catch (e) {
+      showCloudError('登录处理失败，请重试。');
+    }
+  });
+  function showCloudError(msg) {
+    var box = document.getElementById('wb-cloud-error');
+    if (!box) return;
+    box.textContent = msg;
+    box.style.display = 'block';
+  }
+  </script>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
   <style>
@@ -21,19 +73,49 @@
     .table td, .table th { vertical-align: middle; }
     .page-head { border-bottom: 1px solid #e3e8ef; }
     .footer-note { color: #9aa5b4; font-size: .78rem; }
+    .check-grid { display: flex; flex-wrap: wrap; gap: .35rem 1.5rem; }
+    .check-grid > div { white-space: nowrap; }
+    .check-grid label { font-weight: 400; margin: 0; cursor: pointer; }
+    .check-grid input[type="checkbox"], .check-grid input[type="radio"] { width: 1rem; height: 1rem; margin-right: .35rem; accent-color: #0d6efd; vertical-align: -.15em; }
+
+    /* 资质/证书卡片网格：参考 GitHub zostera/django-bootstrap5 的复选框渲染思路 */
+    .cert-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .85rem; }
+    @media (min-width: 768px) { .cert-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+    .cert-card { background: #fff; border: 1px solid #e3e8ef; border-radius: .9rem; padding: .9rem; transition: border-color .2s, box-shadow .2s, transform .2s; }
+    .cert-card:hover { border-color: #9ec1ff; box-shadow: 0 .5rem 1.2rem rgba(13, 110, 253, .10); transform: translateY(-2px); }
+    .cert-card:has(input:checked) { border-color: #0d6efd; box-shadow: 0 .35rem 1rem rgba(13, 110, 253, .12); }
+    .cert-card-head { display: flex; align-items: center; gap: .6rem; padding-bottom: .65rem; margin-bottom: .55rem; border-bottom: 1px dashed #e6ebf2; }
+    .cert-badge { flex: 0 0 38px; width: 38px; height: 38px; border-radius: .65rem; display: grid; place-items: center; font-weight: 700; font-size: .9rem; letter-spacing: .03em; }
+    .cert-rt { background: #e7f1ff; color: #0d6efd; }
+    .cert-ut { background: #e6f7f4; color: #0f9d8f; }
+    .cert-mt { background: #fff3e0; color: #d9820b; }
+    .cert-pt { background: #f1ebff; color: #7746d3; }
+    .cert-head-text { display: flex; flex-direction: column; min-width: 0; }
+    .cert-name { font-weight: 600; font-size: .95rem; color: #26344a; }
+    .cert-code { color: #96a2b3; font-size: .68rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .cert-level { display: flex; align-items: center; gap: .5rem; padding: .42rem .5rem; margin: 0; border-radius: .5rem; cursor: pointer; font-weight: 400; transition: background .15s; }
+    .cert-level:hover { background: #f4f7fd; }
+    .cert-level:has(input:checked) { background: #eaf2ff; }
+    .cert-check { width: 1.1rem !important; height: 1.1rem !important; margin: 0 !important; flex: 0 0 auto; accent-color: #0d6efd; cursor: pointer; }
+    .level-name { font-size: .9rem; color: #374151; }
+    .level-tag { margin-left: auto; font-size: .7rem; color: #9aa5b4; background: #f4f6f9; border-radius: 1rem; padding: .1rem .45rem; }
+    .cert-level:has(input:checked) .level-tag { background: #d7e7ff; color: #0d6efd; }
+    .other-cert-box { background: #f8fafc; border: 1px dashed #cfd8e3; border-radius: .9rem; padding: 1rem; }
+    .other-cert-title { display: block; font-weight: 600; font-size: .9rem; color: #52627a; margin-bottom: .55rem; }
   </style>
 </head>
 <body>
 <div class="container-fluid">
   <div class="row">
     <nav class="col-md-2 col-lg-2 d-none d-md-block sidebar p-0">
-      <div class="brand">🛢 检测信息管理系统<small>长输油气管道内检测</small></div>
+      <div class="brand">🛢 检测信息管理系统<small>苏州安普管道科技有限公司</small><small>长输油气管道内检测</small></div>
       <div class="nav flex-column py-3">
         {% if user.is_authenticated %}
           <a class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}" href="{% url 'dashboard' %}"><i class="bi bi-speedometer2 me-2"></i>首页看板</a>
           <a class="nav-link {% if 'inspector' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'inspector_list' %}"><i class="bi bi-people me-2"></i>检测人员</a>
           <a class="nav-link {% if 'record' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'record_list' %}"><i class="bi bi-journal-text me-2"></i>检测记录</a>
           <a class="nav-link {% if 'report' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'report_list' %}"><i class="bi bi-file-earmark-text me-2"></i>检测报告</a>
+          <a class="nav-link {% if 'cloud' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'cloud_standards' %}"><i class="bi bi-cloud-arrow-down me-2"></i>云端标准库</a>
           {% if user|in_groups:"管理员,审核员" %}
           <a class="nav-link {% if request.resolver_match.url_name == 'operation_log' %}active{% endif %}" href="{% url 'operation_log' %}"><i class="bi bi-clock-history me-2"></i>操作记录</a>
           {% endif %}
@@ -58,6 +140,8 @@
         {% endif %}
       </div>
 
+      <div id="wb-cloud-error" class="alert alert-danger small" style="display:none"></div>
+
       {% if messages %}
         {% for message in messages %}
         <div class="alert alert-{% if message.tags == 'error' %}danger{% elif message.tags %}{{ message.tags }}{% else %}info{% endif %} alert-dismissible fade show" role="alert">
@@ -70,10 +154,11 @@
       {% block content %}{% endblock %}
 
       <hr class="mt-5">
-      <p class="footer-note text-center">检测信息管理系统 · 数据及时、齐全、准确、安全、可追溯</p>
+      <p class="footer-note text-center">苏州安普管道科技有限公司 · 检测信息管理系统 · 数据及时、齐全、准确、安全、可追溯</p>
     </main>
   </div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+{% block extra_scripts %}{% endblock %}
 </body>
 </html>

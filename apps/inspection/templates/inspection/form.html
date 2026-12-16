@@ -3,27 +3,70 @@
 {% block heading %}{{ title }}{% endblock %}
 {% block content %}
 <div class="row justify-content-center">
-  <div class="col-md-9">
+  <div class="col-md-10">
     <div class="card">
-      <div class="card-body">
+      <div class="card-body p-4">
         <form method="post" enctype="multipart/form-data">
           {% csrf_token %}
           {% for field in form %}
-          <div class="mb-3">
-            <label class="form-label">{{ field.label }}{% if field.field.required %} <span class="text-danger">*</span>{% endif %}</label>
-            {{ field }}
-            {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
-            {% for error in field.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
-          </div>
+            {% if field.name == 'cert_types' %}
+            <div class="mb-4">
+              <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+                <label class="form-label fw-semibold mb-0" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                <span class="badge rounded-pill text-bg-primary">已选 <span id="cert-selected-count">0</span> 项</span>
+              </div>
+              <div class="form-text mt-1 mb-3">{{ field.help_text }}</div>
+              {{ field }}
+              {% for error in field.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+            </div>
+            {% elif field.name == 'cert_other' %}
+            <div class="other-cert-box mb-4">
+              <label class="other-cert-title" for="{{ field.id_for_label }}"><i class="bi bi-pencil-square me-2"></i>{{ field.label }}</label>
+              {{ field }}
+              <div class="form-text mt-1">{{ field.help_text }}</div>
+              {% for error in field.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+            </div>
+            {% elif field.field.widget.input_type == 'checkbox' %}
+            <div class="mb-4">
+              <div class="form-check form-switch">
+                {{ field }}
+                <label class="form-check-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+              </div>
+              {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+              {% for error in field.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+            </div>
+            {% else %}
+            <div class="mb-3">
+              <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %} <span class="text-danger">*</span>{% endif %}</label>
+              {{ field }}
+              {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+              {% for error in field.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+            </div>
+            {% endif %}
           {% endfor %}
           {% if form.non_field_errors %}{% for error in form.non_field_errors %}<div class="alert alert-danger">{{ error }}</div>{% endfor %}{% endif %}
-          <div class="mt-4">
-            <button type="submit" class="btn btn-primary"><i class="bi bi-save me-1"></i>保存</button>
-            <a href="{% url cancel_url %}" class="btn btn-outline-secondary">取消</a>
+          <div class="mt-4 d-flex gap-2">
+            <button type="submit" class="btn btn-primary px-4"><i class="bi bi-save me-1"></i>保存</button>
+            <a href="{% url cancel_url %}" class="btn btn-outline-secondary px-4">取消</a>
           </div>
         </form>
       </div>
     </div>
   </div>
 </div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+(function () {
+  var grid = document.getElementById('id_cert_types');
+  var counter = document.getElementById('cert-selected-count');
+  if (!grid || !counter) return;
+  function refresh() {
+    counter.textContent = grid.querySelectorAll('input[type="checkbox"]:checked').length;
+  }
+  grid.addEventListener('change', refresh);
+  refresh();
+})();
+</script>
 {% endblock %}

@@ -1,12 +1,16 @@
 #!/bin/sh
 # 公网沙箱启动脚本：建库 -> 初始化演示数据 -> 收集静态文件 -> 启动服务
+# build: 20261216-cert-card-ui （变更：资质多选改为卡片式，修复选项重叠）
 set -e
 cd "$(dirname "$0")"
 
 export DJANGO_SETTINGS_MODULE=config.settings.deployment
 
 python manage.py migrate --noinput
-python manage.py shell < seed_data.py || true
+# seed 阶段关闭云同步，避免演示数据覆盖云端真实数据
+WB_CLOUD_SYNC_OFF=1 python manage.py shell < seed_data.py || true
+# 云数据库持久化：云端已有数据则恢复到本地覆盖，为空则把 seed 数据首次推送上云
+python manage.py cloud_bootstrap || true
 python manage.py collectstatic --noinput
 
 exec gunicorn config.wsgi:application \

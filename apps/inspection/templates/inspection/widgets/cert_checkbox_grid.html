@@ -1,0 +1,74 @@
+{% comment %}
+卡片式资质多选组件。
+参考 GitHub 开源项目 zostera/django-bootstrap5 的 widgets/radio_select.html 渲染方式：
+form-check-input 只加在真正的 input 上，外层容器仅作布局，避免 Bootstrap 把容器压缩。
+{% endcomment %}
+<div class="cert-grid"{% if widget.attrs.id %} id="{{ widget.attrs.id }}"{% endif %}>
+  {# 射线检测 RT #}
+  <div class="cert-card">
+    <div class="cert-card-head">
+      <span class="cert-badge cert-rt">RT</span>
+      <span class="cert-head-text"><span class="cert-name">射线检测</span><span class="cert-code">Radiographic Testing</span></span>
+    </div>
+    {% for group, options, index in widget.optgroups %}{% for option in options %}
+      {% if option.value == 'RT-I' or option.value == 'RT-II' %}
+      <label class="cert-level">
+        <input class="form-check-input cert-check" type="{{ option.type }}" name="{{ option.name }}"{% if option.value != None %} value="{{ option.value|stringformat:'s' }}"{% endif %}{% for attr_name, attr_value in option.attrs.items %}{% if attr_name != 'class' and attr_value is not False %} {{ attr_name }}{% if attr_value is not True %}="{{ attr_value|stringformat:'s' }}"{% endif %}{% endif %}{% endfor %}>
+        <span class="level-name">{% if option.value == 'RT-I' %}Ⅰ级{% else %}Ⅱ级{% endif %}</span>
+        <span class="level-tag">{% if option.value == 'RT-I' %}初级{% else %}中级{% endif %}</span>
+      </label>
+      {% endif %}
+    {% endfor %}{% endfor %}
+  </div>
+
+  {# 超声检测 UT #}
+  <div class="cert-card">
+    <div class="cert-card-head">
+      <span class="cert-badge cert-ut">UT</span>
+      <span class="cert-head-text"><span class="cert-name">超声检测</span><span class="cert-code">Ultrasonic Testing</span></span>
+    </div>
+    {% for group, options, index in widget.optgroups %}{% for option in options %}
+      {% if option.value == 'UT-I' or option.value == 'UT-II' %}
+      <label class="cert-level">
+        <input class="form-check-input cert-check" type="{{ option.type }}" name="{{ option.name }}"{% if option.value != None %} value="{{ option.value|stringformat:'s' }}"{% endif %}{% for attr_name, attr_value in option.attrs.items %}{% if attr_name != 'class' and attr_value is not False %} {{ attr_name }}{% if attr_value is not True %}="{{ attr_value|stringformat:'s' }}"{% endif %}{% endif %}{% endfor %}>
+        <span class="level-name">{% if option.value == 'UT-I' %}Ⅰ级{% else %}Ⅱ级{% endif %}</span>
+        <span class="level-tag">{% if option.value == 'UT-I' %}初级{% else %}中级{% endif %}</span>
+      </label>
+      {% endif %}
+    {% endfor %}{% endfor %}
+  </div>
+
+  {# 磁粉检测 MT #}
+  <div class="cert-card">
+    <div class="cert-card-head">
+      <span class="cert-badge cert-mt">MT</span>
+      <span class="cert-head-text"><span class="cert-name">磁粉检测</span><span class="cert-code">Magnetic Particle Testing</span></span>
+    </div>
+    {% for group, options, index in widget.optgroups %}{% for option in options %}
+      {% if option.value == 'MT-I' or option.value == 'MT-II' %}
+      <label class="cert-level">
+        <input class="form-check-input cert-check" type="{{ option.type }}" name="{{ option.name }}"{% if option.value != None %} value="{{ option.value|stringformat:'s' }}"{% endif %}{% for attr_name, attr_value in option.attrs.items %}{% if attr_name != 'class' and attr_value is not False %} {{ attr_name }}{% if attr_value is not True %}="{{ attr_value|stringformat:'s' }}"{% endif %}{% endif %}{% endfor %}>
+        <span class="level-name">{% if option.value == 'MT-I' %}Ⅰ级{% else %}Ⅱ级{% endif %}</span>
+        <span class="level-tag">{% if option.value == 'MT-I' %}初级{% else %}中级{% endif %}</span>
+      </label>
+      {% endif %}
+    {% endfor %}{% endfor %}
+  </div>
+
+  {# 渗透检测 PT #}
+  <div class="cert-card">
+    <div class="cert-card-head">
+      <span class="cert-badge cert-pt">PT</span>
+      <span class="cert-head-text"><span class="cert-name">渗透检测</span><span class="cert-code">Penetrant Testing</span></span>
+    </div>
+    {% for group, options, index in widget.optgroups %}{% for option in options %}
+      {% if option.value == 'PT-I' or option.value == 'PT-II' %}
+      <label class="cert-level">
+        <input class="form-check-input cert-check" type="{{ option.type }}" name="{{ option.name }}"{% if option.value != None %} value="{{ option.value|stringformat:'s' }}"{% endif %}{% for attr_name, attr_value in option.attrs.items %}{% if attr_name != 'class' and attr_value is not False %} {{ attr_name }}{% if attr_value is not True %}="{{ attr_value|stringformat:'s' }}"{% endif %}{% endif %}{% endfor %}>
+        <span class="level-name">{% if option.value == 'PT-I' %}Ⅰ级{% else %}Ⅱ级{% endif %}</span>
+        <span class="level-tag">{% if option.value == 'PT-I' %}初级{% else %}中级{% endif %}</span>
+      </label>
+      {% endif %}
+    {% endfor %}{% endfor %}
+  </div>
+</div>
