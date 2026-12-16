@@ -4,6 +4,9 @@
 set -e
 cd "$(dirname "$0")"
 
+# 重新发布时先结束旧版本进程，避免沙箱复用旧代码快照
+pkill -f "gunicorn config.wsgi:application" || true
+
 export DJANGO_SETTINGS_MODULE=config.settings.deployment
 
 python manage.py migrate --noinput
