@@ -142,8 +142,8 @@ class InspectionRecordForm(StyledFormMixin, forms.ModelForm):
     class Meta:
         model = InspectionRecord
         fields = [
-            "record_no", "pipeline_name", "pipeline_segment", "inspection_date",
-            "method", "equipment", "length_km", "defect_count", "inspectors",
+            "record_no", "pipeline_name", "pipeline_segment", "diameter", "inspection_date",
+            "method", "equipment", "length_km", "inspectors",
             "description", "status",
         ]
         widgets = {

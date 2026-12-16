@@ -91,14 +91,14 @@ else:
 if InspectionRecord.objects.count() == 0:
     records = []
     seeds = [
-        ("REC-2026-001", "西气东输三线 K123+000~K135+000", "K123~K135", "mfl", "漏磁内检测器 MFL-3000", 12.5, 37),
-        ("REC-2026-002", "中石油某干线 A 段", "A1~A8", "ut", "超声检测车 UT-200", 8.2, 12),
-        ("REC-2026-003", "滨海管道复线 B 段", "B10~B22", "ect", "涡流检测仪 ECT-100", 6.0, 5),
-        ("REC-2026-004", "长输管线 C 段内检测", "C1~C15", "mfl", "漏磁内检测器 MFL-3000", 15.8, 54),
+        ("REC-2026-001", "西气东输三线 K123+000~K135+000", "K123~K135", "Φ1219×14.3mm", "mfl", "漏磁内检测器 MFL-3000", 12.5, 37),
+        ("REC-2026-002", "中石油某干线 A 段", "A1~A8", "Φ1016×12.7mm", "ut", "超声检测车 UT-200", 8.2, 12),
+        ("REC-2026-003", "滨海管道复线 B 段", "B10~B22", "Φ711×9.5mm", "ect", "涡流检测仪 ECT-100", 6.0, 5),
+        ("REC-2026-004", "长输管线 C 段内检测", "C1~C15", "Φ914×11.0mm", "mfl", "漏磁内检测器 MFL-3000", 15.8, 54),
     ]
-    for idx, (no, name, seg, method, equip, length, defects) in enumerate(seeds):
+    for idx, (no, name, seg, diameter, method, equip, length, defects) in enumerate(seeds):
         r = InspectionRecord.objects.create(
-            record_no=no, pipeline_name=name, pipeline_segment=seg,
+            record_no=no, pipeline_name=name, pipeline_segment=seg, diameter=diameter,
             inspection_date=date(2026, 11, 10) + timedelta(days=idx * 5),
             method=method, equipment=equip, length_km=length, defect_count=defects,
             description=f"按计划完成 {name} 内检测作业，采集数据完整，设备运行正常。",

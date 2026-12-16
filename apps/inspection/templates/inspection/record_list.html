@@ -16,16 +16,17 @@
     </div>
     <div class="table-responsive">
       <table class="table table-hover table-sm">
-        <thead><tr><th>记录编号</th><th>管道名称</th><th>检测管段</th><th>检测日期</th><th>检测方法</th><th>缺陷数</th><th>状态</th><th>操作</th></tr></thead>
+        <thead><tr><th>记录编号</th><th>管道名称</th><th>检测管段</th><th>检测管道口径</th><th>检测管道长度(km)</th><th>检测日期</th><th>检测方法</th><th>状态</th><th>操作</th></tr></thead>
         <tbody>
           {% for r in records %}
           <tr>
             <td><a href="{% url 'record_detail' r.pk %}">{{ r.record_no }}</a></td>
             <td>{{ r.pipeline_name }}</td>
             <td>{{ r.pipeline_segment|default:"-" }}</td>
+            <td>{{ r.diameter|default:"-" }}</td>
+            <td>{{ r.length_km }}</td>
             <td>{{ r.inspection_date|date:"Y-m-d" }}</td>
             <td>{{ r.get_method_display }}</td>
-            <td>{{ r.defect_count }}</td>
             <td>
               {% if r.status == 'archived' %}<span class="badge bg-secondary">已归档</span>
               {% elif r.status == 'submitted' %}<span class="badge bg-info">已提交</span>
@@ -37,7 +38,7 @@
               {% if user|in_groups:"管理员" %}<a href="{% url 'record_delete' r.pk %}" class="btn btn-sm btn-link text-danger">删除</a>{% endif %}
             </td>
           </tr>
-          {% empty %}<tr><td colspan="8" class="text-center text-muted py-4">暂无检测记录</td></tr>{% endfor %}
+          {% empty %}<tr><td colspan="9" class="text-center text-muted py-4">暂无检测记录</td></tr>{% endfor %}
         </tbody>
       </table>
     </div>

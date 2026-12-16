@@ -102,6 +102,7 @@ class InspectionRecord(models.Model):
     record_no = models.CharField(max_length=50, unique=True, verbose_name="记录编号")
     pipeline_name = models.CharField(max_length=100, verbose_name="管道名称/编号")
     pipeline_segment = models.CharField(max_length=100, blank=True, verbose_name="检测管段")
+    diameter = models.CharField(max_length=50, blank=True, verbose_name="检测管道口径")
     inspection_date = models.DateField(default=timezone.localdate, verbose_name="检测日期")
     method = models.CharField(max_length=10, choices=METHOD_CHOICES, default="mfl", verbose_name="检测方法")
     equipment = models.CharField(max_length=100, blank=True, verbose_name="检测设备")

@@ -12,7 +12,7 @@
           <tr><th width="130">记录编号</th><td>{{ record.record_no }}</td><th width="130">检测日期</th><td>{{ record.inspection_date|date:"Y-m-d" }}</td></tr>
           <tr><th>管道名称</th><td>{{ record.pipeline_name }}</td><th>检测管段</th><td>{{ record.pipeline_segment|default:"-" }}</td></tr>
           <tr><th>检测方法</th><td>{{ record.get_method_display }}</td><th>检测设备</th><td>{{ record.equipment|default:"-" }}</td></tr>
-          <tr><th>检测长度</th><td>{{ record.length_km }} km</td><th>缺陷数量</th><td>{{ record.defect_count }}</td></tr>
+          <tr><th>检测管道口径</th><td>{{ record.diameter|default:"-" }}</td><th>检测管道长度(km)</th><td>{{ record.length_km }}</td></tr>
           <tr><th>记录状态</th><td>{{ record.get_status_display }}</td><th>创建人</th><td>{{ record.created_by.username|default:"-" }}</td></tr>
           <tr><th>录入时间</th><td>{{ record.created_at|date:"Y-m-d H:i" }}</td><th>更新时间</th><td>{{ record.updated_at|date:"Y-m-d H:i" }}</td></tr>
           <tr><th colspan="4" class="pt-3">检测描述/备注</th></tr>
