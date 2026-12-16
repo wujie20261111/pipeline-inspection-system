@@ -35,6 +35,15 @@ class Inspector(models.Model):
         ("MFL-II", "漏磁检测（MFL）Ⅱ级"),
     ]
 
+    # 所属部门：单选下拉选项。历史自由文本部门不在选项内时动态保留，不丢数据。
+    DEPARTMENT_CHOICES = [
+        ("运营部", "运营部"),
+        ("数据部", "数据部"),
+        ("内销部", "内销部"),
+        ("外销部", "外销部"),
+        ("总经办", "总经办"),
+    ]
+
     user = models.OneToOneField(
         settings.AUTH_USER_MODEL,
         on_delete=models.SET_NULL,

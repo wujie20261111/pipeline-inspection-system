@@ -68,6 +68,12 @@ class InspectorForm(StyledFormMixin, forms.ModelForm):
         help_text="选择「其他」时填写；多个资质用逗号分隔，将原样保留",
     )
     cert_legacy = forms.CharField(widget=forms.HiddenInput(), required=False)
+    department = forms.ChoiceField(
+        label="所属部门",
+        choices=[("", "—— 请选择 ——")] + list(Inspector.DEPARTMENT_CHOICES),
+        required=False,
+        widget=forms.Select,
+    )
     is_active = forms.TypedChoiceField(
         label="是否在岗",
         choices=(("1", "在岗"), ("0", "离岗")),
@@ -105,6 +111,12 @@ class InspectorForm(StyledFormMixin, forms.ModelForm):
         self.fields["cert_other"].initial = other_initial
         self.fields["cert_legacy"].initial = ",".join(legacy)
         self.fields["is_active"].initial = "1" if self.instance.is_active else "0"
+        # 所属部门：历史自由文本若不在新选项内，追加到下拉，避免编辑老数据时丢失。
+        old_dept = (self.instance.department or "").strip()
+        dept_field = self.fields["department"]
+        if old_dept and old_dept not in dict(Inspector.DEPARTMENT_CHOICES):
+            dept_field.choices = list(dept_field.choices) + [(old_dept, old_dept + "（历史）")]
+            dept_field.initial = old_dept
         # 单选卡片网格：radio input 自身使用样式类，外层容器只负责布局。
         self.fields["cert_type_choice"].widget.template_name = "inspection/widgets/cert_radio_grid.html"
 
